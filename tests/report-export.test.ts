@@ -69,7 +69,7 @@ describe("report export", () => {
     expect(markdown).toContain("### TLS certificate — Unavailable (Not scored)");
   });
 
-  it("escapes pipes, backslashes, Markdown formatting chars, and newlines in table cells", () => {
+  it("renders finding values as safe code spans preserving CSP wildcards, underscores in URLs, and escaping pipes", () => {
     const base = createDemoReport();
     const custom: Report = {
       ...base,
@@ -91,6 +91,7 @@ describe("report export", () => {
           grade: "B",
           durationMs: 120,
           findings: [
+            { label: "Graded endpoint", value: "https://example.com/my_path (HTTP 200)" },
             { label: "content-security-policy", value: "default-src 'self'; img-src *.example.com *.cdn.example.com" },
           ],
           raw: {},
@@ -99,8 +100,9 @@ describe("report export", () => {
     };
 
     const markdown = formatMarkdownReport(custom);
-    expect(markdown).toContain("| TXT \\| raw | v=spf1 a\\\\b \\| include:mail.example.com second-line |");
-    expect(markdown).toContain("| content-security-policy | default-src 'self'; img-src \\*.example.com \\*.cdn.example.com |");
+    expect(markdown).toContain("| TXT \\| raw | `v=spf1 a\\b \\| include:mail.example.com second-line` |");
+    expect(markdown).toContain("| Graded endpoint | `https://example.com/my_path (HTTP 200)` |");
+    expect(markdown).toContain("| content-security-policy | `default-src 'self'; img-src *.example.com *.cdn.example.com` |");
   });
 
   it("caps subdomain names at 25 and notes the JSON export for the full list", () => {

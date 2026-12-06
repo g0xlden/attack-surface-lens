@@ -10,9 +10,15 @@ function cleanLine(value: string): string {
 }
 
 function escapeTableCell(value: string): string {
-  return cleanLine(value)
-    .replace(/\\/g, "\\\\")
-    .replace(/([|*_`~<>])/g, "\\$1");
+  return cleanLine(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+}
+
+function formatCodeCell(value: string): string {
+  const escaped = cleanLine(value).replace(/\|/g, "\\|");
+  const runs = escaped.match(/`+/g);
+  const fence = "`".repeat((runs ? Math.max(...runs.map((run) => run.length)) : 0) + 1);
+  const needsPadding = escaped.startsWith("`") || escaped.endsWith("`");
+  return needsPadding ? `${fence} ${escaped} ${fence}` : `${fence}${escaped}${fence}`;
 }
 
 function getPriorityLabel(score: number): "High" | "Medium" | "Low" {
@@ -144,7 +150,7 @@ export function formatMarkdownReport(report: Report): string {
 
     lines.push("| Signal | Value |", "| --- | --- |");
     for (const finding of result.findings) {
-      lines.push(`| ${escapeTableCell(finding.label)} | ${escapeTableCell(finding.value)} |`);
+      lines.push(`| ${escapeTableCell(finding.label)} | ${formatCodeCell(finding.value)} |`);
     }
 
     const guidance = getModuleGuidance(id, result);
