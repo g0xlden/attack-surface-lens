@@ -9,16 +9,13 @@ function cleanLine(value: string): string {
   return value.replace(/\r?\n+/g, " ").trim();
 }
 
-function escapeTableCell(value: string): string {
-  return cleanLine(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
-}
-
-function formatCodeCell(value: string): string {
-  const escaped = cleanLine(value).replace(/\|/g, "\\|");
-  const runs = escaped.match(/`+/g);
+function formatCodeSpan(value: string): string {
+  const cleaned = cleanLine(value);
+  if (!cleaned) return "—";
+  const runs = cleaned.match(/`+/g);
   const fence = "`".repeat((runs ? Math.max(...runs.map((run) => run.length)) : 0) + 1);
-  const needsPadding = escaped.startsWith("`") || escaped.endsWith("`");
-  return needsPadding ? `${fence} ${escaped} ${fence}` : `${fence}${escaped}${fence}`;
+  const needsPadding = cleaned.startsWith("`") || cleaned.endsWith("`");
+  return needsPadding ? `${fence} ${cleaned} ${fence}` : `${fence}${cleaned}${fence}`;
 }
 
 function getPriorityLabel(score: number): "High" | "Medium" | "Low" {
@@ -148,9 +145,8 @@ export function formatMarkdownReport(report: Report): string {
       continue;
     }
 
-    lines.push("| Signal | Value |", "| --- | --- |");
     for (const finding of result.findings) {
-      lines.push(`| ${escapeTableCell(finding.label)} | ${formatCodeCell(finding.value)} |`);
+      lines.push(`- **${cleanLine(finding.label)}:** ${formatCodeSpan(finding.value)}`);
     }
 
     const guidance = getModuleGuidance(id, result);
