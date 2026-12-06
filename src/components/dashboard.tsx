@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type
 import { createDemoReport } from "../lib/demo";
 import { getHistory, HISTORY_LIMIT, isReport, limitHistory } from "../lib/history";
 import { MODULES, type ModuleId, type Report } from "../lib/report";
+import { formatMarkdownReport, getExportFilename } from "../lib/report-export";
 import { getModuleGuidance, getSubdomainNames } from "../lib/report-guidance";
 import { getRiskLevel, GRADE_THRESHOLDS, RISK_BANDS, WEIGHTS } from "../lib/scoring";
 import { Icon } from "./icons";
@@ -46,13 +47,21 @@ function saveReport(report: Report) {
   return false;
 }
 
-function exportReport(report: Report) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+function downloadFile(content: string, mimeType: string, filename: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `${report.domain}${report.demo ? "-demo" : ""}-report.json`;
+  anchor.download = filename;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportJsonReport(report: Report) {
+  downloadFile(JSON.stringify(report, null, 2), "application/json", getExportFilename(report, "json"));
+}
+
+function exportMarkdownReport(report: Report) {
+  downloadFile(formatMarkdownReport(report), "text/markdown;charset=utf-8", getExportFilename(report, "md"));
 }
 
 function formatRanges(items: ReadonlyArray<{ minimum: number }>, labels: string[]) {
@@ -100,11 +109,16 @@ function ReportView({ report, headingRef }: { report: Report; headingRef: Ref<HT
         <h2 id="report-title" ref={headingRef} tabIndex={-1} aria-label={`Report for ${report.domain}`}>{report.domain}</h2>
         <p><strong>Risk score</strong> (higher = more risk) · {getRiskLevel(risk)}</p>
         <p>{report.completedModules}/{IDS.length} modules completed {!report.demo && `· ${(report.durationMs / 1000).toFixed(1)}s`}</p>
+        <p className="print-only">Scanned at (UTC): {report.scannedAt}</p>
         {partial && <p className="partial">Unavailable modules are excluded. Scores based on different graded modules are not directly comparable.</p>}
         {legacyRisk && <p className="partial">This saved score used the previous method, which graded Subdomains. Run a new scan to use the current method.</p>}
         {report.demo && <p className="partial">Sample data only. No network requests were made.</p>}
       </div>
-      <button className="quiet-button export" onClick={() => exportReport(report)}><Icon name="download" /> Export JSON</button>
+      <div className="report-actions">
+        <button type="button" className="quiet-button" onClick={() => exportMarkdownReport(report)}><Icon name="document" size={16} /> Export Markdown</button>
+        <button type="button" className="quiet-button" onClick={() => window.print()}><Icon name="print" size={16} /> Print / Save PDF</button>
+        <button type="button" className="quiet-button" onClick={() => exportJsonReport(report)}><Icon name="download" size={16} /> Export JSON</button>
+      </div>
     </div>
     <details className="methodology">
       <summary>How scoring works</summary>
