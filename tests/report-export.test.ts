@@ -69,7 +69,7 @@ describe("report export", () => {
     expect(markdown).toContain("### TLS certificate — Unavailable (Not scored)");
   });
 
-  it("escapes pipes, backslashes, and newlines in Markdown table cells", () => {
+  it("escapes pipes, backslashes, Markdown formatting chars, and newlines in table cells", () => {
     const base = createDemoReport();
     const custom: Report = {
       ...base,
@@ -85,11 +85,22 @@ describe("report export", () => {
           ],
           raw: {},
         },
+        headers: {
+          status: "ok",
+          score: 85,
+          grade: "B",
+          durationMs: 120,
+          findings: [
+            { label: "content-security-policy", value: "default-src 'self'; img-src *.example.com *.cdn.example.com" },
+          ],
+          raw: {},
+        },
       },
     };
 
     const markdown = formatMarkdownReport(custom);
     expect(markdown).toContain("| TXT \\| raw | v=spf1 a\\\\b \\| include:mail.example.com second-line |");
+    expect(markdown).toContain("| content-security-policy | default-src 'self'; img-src \\*.example.com \\*.cdn.example.com |");
   });
 
   it("caps subdomain names at 25 and notes the JSON export for the full list", () => {

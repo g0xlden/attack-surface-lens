@@ -10,7 +10,9 @@ function cleanLine(value: string): string {
 }
 
 function escapeTableCell(value: string): string {
-  return cleanLine(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+  return cleanLine(value)
+    .replace(/\\/g, "\\\\")
+    .replace(/([|*_`~<>])/g, "\\$1");
 }
 
 function getPriorityLabel(score: number): "High" | "Medium" | "Low" {
