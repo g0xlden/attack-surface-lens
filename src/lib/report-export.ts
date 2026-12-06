@@ -23,12 +23,15 @@ function getPriorityLabel(score: number): "High" | "Medium" | "Low" {
 
 function formatGradeLabel(id: ModuleId, result: ModuleResult): string {
   if (result.status === "error") return "Not scored";
-  if (id === "subdomains") return "Info only";
+  if (id === "subdomains" && result.grade === null) return "Info only";
   return result.grade ?? "Not scored";
 }
 
-function formatWeightLabel(id: ModuleId): string {
-  return id === "subdomains" ? "Info only" : String(WEIGHTS[id]);
+function formatWeightLabel(id: ModuleId, result: ModuleResult): string {
+  if (id === "subdomains") {
+    return result.status === "ok" && result.grade !== null ? "Legacy" : "Info only";
+  }
+  return String(WEIGHTS[id]);
 }
 
 export function getExportFilename(report: Report, extension: "json" | "md"): string {
@@ -80,10 +83,10 @@ export function formatMarkdownReport(report: Report): string {
     const result = report.modules[id];
     const status = result.status === "ok" ? "OK" : "Unavailable";
     const grade = formatGradeLabel(id, result);
-    const score = result.status === "ok" && result.score !== null && id !== "subdomains"
+    const score = result.status === "ok" && result.score !== null
       ? `${result.score}/100`
       : "—";
-    lines.push(`| ${MODULES[id]} | ${status} | ${grade} | ${score} | ${formatWeightLabel(id)} |`);
+    lines.push(`| ${MODULES[id]} | ${status} | ${grade} | ${score} | ${formatWeightLabel(id, result)} |`);
   }
 
   lines.push("", "## Prioritized Remediation Checklist", "");
@@ -128,7 +131,7 @@ export function formatMarkdownReport(report: Report): string {
     const result = report.modules[id];
     const badge = result.status === "error"
       ? "Unavailable (Not scored)"
-      : id === "subdomains"
+      : id === "subdomains" && result.grade === null
         ? "Info only"
         : `Grade ${result.grade} (${result.score}/100)`;
 

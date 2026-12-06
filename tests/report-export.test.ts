@@ -127,6 +127,30 @@ describe("report export", () => {
     expect(markdown).not.toContain("- `sub26.example.com`");
   });
 
+  it("preserves legacy Subdomains grade and score in saved reports", () => {
+    const base = createDemoReport();
+    const legacy: Report = {
+      ...base,
+      demo: undefined,
+      modules: {
+        ...base.modules,
+        subdomains: {
+          status: "ok",
+          score: 80,
+          grade: "B",
+          durationMs: 420,
+          findings: [{ label: "Discovered names", value: "4" }],
+          raw: { names: ["api.example.com"] },
+        },
+      },
+    };
+
+    const markdown = formatMarkdownReport(legacy);
+    expect(markdown).toContain("**Legacy score:**");
+    expect(markdown).toContain("| Subdomains | OK | B | 80/100 | Legacy |");
+    expect(markdown).toContain("### Subdomains — Grade B (80/100)");
+  });
+
   it("builds safe export filenames for live and demo reports", () => {
     const demo = createDemoReport();
     expect(getExportFilename(demo, "md")).toBe("example.com-demo-report.md");
