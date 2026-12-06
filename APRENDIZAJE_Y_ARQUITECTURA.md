@@ -4,7 +4,7 @@
 
 Attack Surface Lens es una aplicación Next.js con App Router, TypeScript y Tailwind. El navegador envía `{ "domain": "example.com" }` a `POST /api/scan`. La ruta usa el runtime de Node.js, aplica el límite de solicitudes, normaliza el nombre y consulta la caché. Si no hay un informe reciente, comprueba la resolución pública del nombre y ejecuta los cinco módulos en paralelo. Cada uno tiene su propio tiempo límite y devuelve un resultado o un error. Si la resolución inicial no se puede validar, se interrumpe la solicitud sin abrir conexiones hacia el dominio.
 
-El navegador conserva hasta 25 informes en `localStorage`: se pueden reabrir, borrar uno por uno o borrar todos. Al borrar todos, se puede deshacer durante cinco segundos. Exportar descarga el informe JSON que se está viendo. El botón **Cargar escaneo de ejemplo (Demo)** usa datos simulados incluidos en la app; no consulta la API ni el dominio.
+El navegador conserva hasta 25 informes en `localStorage`: se pueden reabrir, borrar uno por uno o borrar todos. Al borrar todos, se puede deshacer durante cinco segundos. Desde la cabecera del informe se puede descargar un resumen en Markdown listo para triage SOC (**Export Markdown**, generado en `src/lib/report-export.ts`), imprimir o guardar como PDF con un diseño claro optimizado (`@media print` en `src/app/globals.css`, **Print / Save PDF**) o bajar los datos completos en JSON (**Export JSON**), todo 100% en el navegador y sin librerías externas. El botón **Cargar escaneo de ejemplo (Demo)** usa datos simulados incluidos en la app; no consulta la API ni el dominio.
 
 ## Alcance pasivo y estado en Vercel
 

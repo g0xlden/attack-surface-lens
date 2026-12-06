@@ -6,7 +6,7 @@ Inspect the public security posture of a domain in one passive report — coveri
 
 ## Try it
 
-Open the [public Vercel deployment](https://attack-surface-lens.vercel.app/), enter a domain such as `github.com`, and select **Scan domain**. Use **Cargar escaneo de ejemplo (Demo)** to open a complete simulated report instantly without making network requests. Reopen or delete previous reports from **Scan history**, or download the current report with **Export JSON**.
+Open the [public Vercel deployment](https://attack-surface-lens.vercel.app/), enter a domain such as `github.com`, and select **Scan domain**. Use **Cargar escaneo de ejemplo (Demo)** to open a complete simulated report instantly without making network requests. Reopen or delete previous reports from **Scan history**, or export the current report as a SOC-ready Markdown summary (**Export Markdown**), a clean light-theme print/PDF view (**Print / Save PDF** via browser print), or raw data (**Export JSON**) — all client-side with zero external export dependencies.
 
 ## Architecture
 
